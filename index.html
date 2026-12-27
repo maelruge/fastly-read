@@ -1,35 +1,669 @@
-# OdakOku — Biyonik & RSVP Hızlı Okuma Aracı
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OdakOku — Biyonik &amp; RSVP Hızlı Okuyucu</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --surface-2: #1f242e;
+      --border: #2b313f;
+      --text: #e6e9ef;
+      --text-muted: #9aa3b2;
+      --accent: #ef4444;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --bionic-strong: #ffffff;
+      --bionic-rest: #9aa3b2;
+    }
 
-Uzun dijital metinlerde göz hareketlerini azaltmak, satır kaçırmayı önlemek ve okuma odağını artırmak için geliştirilmiş, tamamen tarayıcı üzerinde çalışan hafif bir web uygulamasıdır.
+    [data-theme="light"] {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-2: #edf0f5;
+      --border: #d8dee8;
+      --text: #181c24;
+      --text-muted: #5c6678;
+      --accent: #dc2626;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --bionic-strong: #0b0e14;
+      --bionic-rest: #4b5563;
+    }
 
-🔗 **Canlı Demo:** [Uygulamayı Aç](https://KULLANICI_ADIN.github.io/odakoku/)
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-## Özellikler
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      padding: 24px 16px 48px;
+      transition: background 0.2s, color 0.2s;
+    }
 
-- **Biyonik Okuma Modu:** Her kelimenin başlangıç harflerini kalınlaştırarak göz için durak noktaları (çapa) oluşturur. Kalınlık oranı (%30–%60) ve yazı boyutu anlık ayarlanabilir.
-- **RSVP (Hızlı Seri Görsel Sunum) Modu:** Kelimeleri ekranın tam ortasındaki sabit bir noktada tek tek akıtır (150–800 WPM). Her kelimenin odak harfini (pivot) kırmızı vurgular.
-- **Akıllı Duraklama:** Nokta, soru işareti, virgül ve uzun kelimelerde otomatik milisaniyelik duraklamalar ekleyerek anlam kopmasını önler.
-- **Türkçe Desteği:** Türkçe karakterleri (`ç, ğ, ı, ö, ş, ü`) bozmadan kelime analizi yapar.
-- **Tam Gizlilik & Sıfır Kurulum:** Harici kütüphane, sunucu veya API kullanmaz. Yapıştırılan metinler cihaz dışına çıkmaz; tema ve hız tercihleri tarayıcının `localStorage` hafızasında saklanır.
-- **Koyu / Açık Tema & Klavye Kısayolları:** Uzun okumalarda göz yormayan koyu tema desteği sunar.
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+    }
 
-## Klavye Kısayolları (RSVP Modu)
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
 
-| Tuş | İşlev |
-| :--- | :--- |
-| `Space` (Boşluk) | Akışı Başlat / Duraklat |
-| `←` (Sol Ok) | 5 kelime geri sar |
-| `→` (Sağ Ok) | 5 kelime ileri sar |
+    .brand h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
 
-## Teknik Yapı
+    .brand p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
 
-Proje tek bir `index.html` dosyasında saf **HTML5, CSS3 ve Vanilla JavaScript** ile geliştirilmiştir.
+    .btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
 
-- **Biyonik Dönüştürücü:** Regex tabanlı kelime ayrıştırıcı ile noktalama işaretlerini koruyarak yalnızca kelime kökünün belirlenen yüzdesini vurgular ve XSS güvenliği için metni HTML-escape işleminden geçirir.
-- **RSVP Motoru:** Kelime uzunluğuna göre dinamik odak noktası (ORP) hesaplar ve `setTimeout` zamanlayıcısıyla noktalama ağırlıklı değişken gecikme uygular.
+    .btn:hover { background: var(--border); }
 
-## Yerelde Çalıştırma
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
 
-Herhangi bir paket kurulumu gerekmez:
-1. Repoyu indirin veya `index.html` dosyasını kaydedin.
-2. `index.html` dosyasına çift tıklayıp herhangi bir modern tarayıcıda açın.
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .input-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .stats {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      resize: vertical;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab {
+      flex: 1;
+      text-align: center;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      align-items: center;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .control-group strong {
+      color: var(--text);
+      min-width: 48px;
+      display: inline-block;
+    }
+
+    input[type="range"] {
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Biyonik Okuma Alanı */
+    #bionicOutput {
+      font-size: 19px;
+      line-height: 1.8;
+      color: var(--bionic-rest);
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      max-width: 70ch;
+      margin: 0 auto;
+    }
+
+    #bionicOutput b {
+      color: var(--bionic-strong);
+      font-weight: 700;
+    }
+
+    /* RSVP Okuma Alanı */
+    .rsvp-stage {
+      position: relative;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      height: 160px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .rsvp-guide-top,
+    .rsvp-guide-bottom {
+      position: absolute;
+      left: 50%;
+      width: 2px;
+      height: 18px;
+      background: var(--border);
+      transform: translateX(-50%);
+    }
+
+    .rsvp-guide-top { top: 0; }
+    .rsvp-guide-bottom { bottom: 0; }
+
+    .rsvp-word {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      width: 100%;
+      padding: 0 20px;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      align-items: baseline;
+    }
+
+    .rsvp-left { text-align: right; color: var(--text); }
+    .rsvp-pivot { color: var(--accent); font-weight: 700; }
+    .rsvp-right { text-align: left; color: var(--text); }
+
+    .progress-wrap {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.08s linear;
+    }
+
+    .rsvp-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .rsvp-buttons {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .shortcut-hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 10px;
+    }
+
+    .empty-msg {
+      color: var(--text-muted);
+      text-align: center;
+      padding: 24px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>OdakOku</h1>
+        <p>Biyonik Okuma &amp; RSVP Hızlı Okuma Aracı</p>
+      </div>
+      <button id="themeToggle" class="btn" type="button">Açık Tema</button>
+    </header>
+
+    <section class="card">
+      <div class="input-header">
+        <div class="stats" id="textStats">0 kelime · Normal okuma: ~0 sn</div>
+        <div style="display:flex; gap:8px;">
+          <button id="loadSampleBtn" class="btn" type="button">Örnek Metin Yükle</button>
+          <button id="clearBtn" class="btn" type="button">Temizle</button>
+        </div>
+      </div>
+      <textarea id="sourceText" placeholder="Okumak istediğiniz makaleyi, haberi veya ders notunu buraya yapıştırın..."></textarea>
+    </section>
+
+    <div class="tabs">
+      <button class="tab active" data-mode="bionic" type="button">Biyonik Okuma</button>
+      <button class="tab" data-mode="rsvp" type="button">RSVP Hızlı Akış</button>
+    </div>
+
+    <!-- Biyonik Panel -->
+    <section id="bionicPanel" class="card">
+      <div class="controls-row">
+        <label class="control-group">
+          Kalınlık:
+          <input id="boldRatio" type="range" min="30" max="60" value="45" />
+          <strong id="boldRatioVal">%45</strong>
+        </label>
+        <label class="control-group">
+          Yazı Boyutu:
+          <input id="fontSize" type="range" min="15" max="28" value="19" />
+          <strong id="fontSizeVal">19px</strong>
+        </label>
+      </div>
+      <div id="bionicOutput"></div>
+    </section>
+
+    <!-- RSVP Panel -->
+    <section id="rsvpPanel" class="card hidden">
+      <div class="controls-row">
+        <label class="control-group">
+          Okuma Hızı:
+          <input id="wpmSlider" type="range" min="150" max="800" step="25" value="325" />
+          <strong id="wpmVal">325 WPM</strong>
+        </label>
+        <div class="stats" id="rsvpMeta">0 / 0 kelime · Kalan: 0 sn</div>
+      </div>
+
+      <div class="rsvp-stage">
+        <div class="rsvp-guide-top"></div>
+        <div class="rsvp-word" id="rsvpWord">
+          <span class="rsvp-left"></span>
+          <span class="rsvp-pivot">Hazır</span>
+          <span class="rsvp-right"></span>
+        </div>
+        <div class="rsvp-guide-bottom"></div>
+      </div>
+
+      <div class="progress-wrap" id="progressWrap" title="İlerlemek için tıklayın">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+
+      <div class="rsvp-footer">
+        <div class="rsvp-buttons">
+          <button id="playPauseBtn" class="btn btn-primary" type="button">Başlat</button>
+          <button id="backBtn" class="btn" type="button">-10 Kelime</button>
+          <button id="forwardBtn" class="btn" type="button">+10 Kelime</button>
+          <button id="resetBtn" class="btn" type="button">Başa Al</button>
+        </div>
+        <div class="stats" id="rsvpPercent">%0</div>
+      </div>
+      <p class="shortcut-hint">Kısayollar: Boşluk (Başlat/Durdur) · Sol/Sağ Ok (5 kelime geri/ileri)</p>
+    </section>
+  </div>
+
+  <script>
+    const SAMPLE_TEXT = `İnsan gözü bir sayfayı okurken düz bir çizgi halinde kaymaz; aksine "sakkad" adı verilen küçük sıçramalarla kelimeden kelimeye atlar. Normal bir okuyucu dakikada ortalama 200 ila 250 kelime okur ve bu sürenin önemli bir kısmını satır sonundan bir alt satırın başına dönerken harcar.
+
+Biyonik okuma tekniği, her kelimenin başlangıç harflerini kalınlaştırarak göz için net durak noktaları oluşturur. Beyin, kelimenin ilk kısmını tanıdığında geri kalanını bağlamdan otomatik olarak tamamlar. Bu yöntem özellikle uzun dijital metinlerde satır kaçırmayı azaltır ve dikkati toplamayı kolaylaştırır.
+
+RSVP (Hızlı Seri Görsel Sunum) modu ise göz hareketini tamamen sıfırlar. Kelimeler ekranın tam ortasında tek bir odak noktasında art arda belirir. Kırmızı renkle vurgulanan odak harfine bakarak dakikada 400 kelimenin üzerindeki hızları gözünüzü yormadan test edebilirsiniz.`;
+
+    const els = {
+      html: document.documentElement,
+      themeToggle: document.getElementById("themeToggle"),
+      sourceText: document.getElementById("sourceText"),
+      textStats: document.getElementById("textStats"),
+      loadSampleBtn: document.getElementById("loadSampleBtn"),
+      clearBtn: document.getElementById("clearBtn"),
+      tabs: document.querySelectorAll(".tab"),
+      bionicPanel: document.getElementById("bionicPanel"),
+      rsvpPanel: document.getElementById("rsvpPanel"),
+      boldRatio: document.getElementById("boldRatio"),
+      boldRatioVal: document.getElementById("boldRatioVal"),
+      fontSize: document.getElementById("fontSize"),
+      fontSizeVal: document.getElementById("fontSizeVal"),
+      bionicOutput: document.getElementById("bionicOutput"),
+      wpmSlider: document.getElementById("wpmSlider"),
+      wpmVal: document.getElementById("wpmVal"),
+      rsvpMeta: document.getElementById("rsvpMeta"),
+      rsvpWord: document.getElementById("rsvpWord"),
+      progressWrap: document.getElementById("progressWrap"),
+      progressBar: document.getElementById("progressBar"),
+      rsvpPercent: document.getElementById("rsvpPercent"),
+      playPauseBtn: document.getElementById("playPauseBtn"),
+      backBtn: document.getElementById("backBtn"),
+      forwardBtn: document.getElementById("forwardBtn"),
+      resetBtn: document.getElementById("resetBtn"),
+    };
+
+    const state = {
+      mode: "bionic",
+      words: [],
+      index: 0,
+      playing: false,
+      timerId: null,
+      wpm: Number(localStorage.getItem("odak_wpm")) || 325,
+      boldRatio: Number(localStorage.getItem("odak_bold")) || 45,
+      fontSize: Number(localStorage.getItem("odak_font")) || 19,
+      theme: localStorage.getItem("odak_theme") || "dark",
+    };
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function applyTheme(theme) {
+      state.theme = theme;
+      els.html.setAttribute("data-theme", theme);
+      els.themeToggle.textContent = theme === "dark" ? "Açık Tema" : "Koyu Tema";
+      localStorage.setItem("odak_theme", theme);
+    }
+
+    function tokenizeWords(text) {
+      return text.trim().split(/\s+/).filter(Boolean);
+    }
+
+    function updateStats() {
+      const count = state.words.length;
+      const normalSec = Math.ceil((count / 220) * 60);
+      const timeLabel = normalSec >= 60
+        ? `${Math.floor(normalSec / 60)} dk ${normalSec % 60} sn`
+        : `${normalSec} sn`;
+      els.textStats.textContent = `${count} kelime · Normal okuma: ~${timeLabel}`;
+    }
+
+    function renderBionic() {
+      const raw = els.sourceText.value;
+      if (!raw.trim()) {
+        els.bionicOutput.innerHTML = '<p class="empty-msg">Yukarıya bir metin yapıştırın veya "Örnek Metin Yükle" butonuna tıklayın.</p>';
+        return;
+      }
+
+      const ratio = state.boldRatio / 100;
+      const wordRegex = /^([^a-zA-ZçğıöşüÇĞİÖŞÜ0-9]*)([a-zA-ZçğıöşüÇĞİÖŞÜ0-9]+)(.*)$/;
+
+      const html = raw
+        .split(/(\s+)/)
+        .map((chunk) => {
+          if (/^\s+$/.test(chunk)) return chunk;
+          const match = chunk.match(wordRegex);
+          if (!match) return escapeHtml(chunk);
+
+          const [, prefix, core, suffix] = match;
+          const splitAt = Math.max(1, Math.ceil(core.length * ratio));
+          const boldPart = escapeHtml(core.slice(0, splitAt));
+          const restPart = escapeHtml(core.slice(splitAt));
+          return `${escapeHtml(prefix)}<b>${boldPart}</b>${restPart}${escapeHtml(suffix)}`;
+        })
+        .join("");
+
+      els.bionicOutput.innerHTML = html;
+      els.bionicOutput.style.fontSize = `${state.fontSize}px`;
+    }
+
+    function getPivotIndex(word) {
+      const len = word.length;
+      if (len <= 1) return 0;
+      if (len <= 5) return 1;
+      if (len <= 9) return 2;
+      if (len <= 13) return 3;
+      return 4;
+    }
+
+    function renderRsvpWord() {
+      const total = state.words.length;
+      if (total === 0) {
+        els.rsvpWord.innerHTML = '<span class="rsvp-left"></span><span class="rsvp-pivot">Metin Yok</span><span class="rsvp-right"></span>';
+        els.progressBar.style.width = "0%";
+        els.rsvpPercent.textContent = "%0";
+        els.rsvpMeta.textContent = "0 / 0 kelime · Kalan: 0 sn";
+        return;
+      }
+
+      const safeIndex = Math.min(state.index, total - 1);
+      const word = state.words[safeIndex];
+      const pivot = getPivotIndex(word);
+
+      const left = escapeHtml(word.slice(0, pivot));
+      const mid = escapeHtml(word[pivot] || "");
+      const right = escapeHtml(word.slice(pivot + 1));
+
+      els.rsvpWord.innerHTML = `<span class="rsvp-left">${left}</span><span class="rsvp-pivot">${mid}</span><span class="rsvp-right">${right}</span>`;
+
+      const pct = Math.round(((safeIndex + 1) / total) * 100);
+      const remainingWords = Math.max(0, total - safeIndex - 1);
+      const remainingSec = Math.ceil((remainingWords / state.wpm) * 60);
+
+      els.progressBar.style.width = `${pct}%`;
+      els.rsvpPercent.textContent = `%${pct}`;
+      els.rsvpMeta.textContent = `${safeIndex + 1} / ${total} kelime · Kalan: ${remainingSec} sn`;
+    }
+
+    function stopRsvp() {
+      state.playing = false;
+      clearTimeout(state.timerId);
+      els.playPauseBtn.textContent = "Başlat";
+    }
+
+    function scheduleNextWord() {
+      if (!state.playing) return;
+      if (state.index >= state.words.length) {
+        stopRsvp();
+        return;
+      }
+
+      renderRsvpWord();
+      const word = state.words[state.index];
+      let delay = 60000 / state.wpm;
+
+      // Noktalama işaretlerinde ve uzun kelimelerde anlam kopmaması için mikro duraklama
+      if (/[.!?…]$/.test(word)) delay *= 2.1;
+      else if (/[,;:]$/.test(word)) delay *= 1.5;
+      else if (word.length >= 10) delay *= 1.25;
+
+      state.index += 1;
+      state.timerId = setTimeout(scheduleNextWord, delay);
+    }
+
+    function toggleRsvp() {
+      if (state.words.length === 0) return;
+      if (state.playing) {
+        stopRsvp();
+      } else {
+        if (state.index >= state.words.length) state.index = 0;
+        state.playing = true;
+        els.playPauseBtn.textContent = "Duraklat";
+        scheduleNextWord();
+      }
+    }
+
+    function handleTextChange() {
+      stopRsvp();
+      state.words = tokenizeWords(els.sourceText.value);
+      state.index = 0;
+      updateStats();
+      renderBionic();
+      renderRsvpWord();
+    }
+
+    // Olay Dinleyicileri
+    els.themeToggle.addEventListener("click", () => {
+      applyTheme(state.theme === "dark" ? "light" : "dark");
+    });
+
+    els.sourceText.addEventListener("input", handleTextChange);
+
+    els.loadSampleBtn.addEventListener("click", () => {
+      els.sourceText.value = SAMPLE_TEXT;
+      handleTextChange();
+    });
+
+    els.clearBtn.addEventListener("click", () => {
+      els.sourceText.value = "";
+      handleTextChange();
+    });
+
+    els.tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        stopRsvp();
+        state.mode = tab.dataset.mode;
+        els.tabs.forEach((t) => t.classList.toggle("active", t === tab));
+        els.bionicPanel.classList.toggle("hidden", state.mode !== "bionic");
+        els.rsvpPanel.classList.toggle("hidden", state.mode !== "rsvp");
+        if (state.mode === "rsvp") renderRsvpWord();
+      });
+    });
+
+    els.boldRatio.addEventListener("input", (e) => {
+      state.boldRatio = Number(e.target.value);
+      els.boldRatioVal.textContent = `%${state.boldRatio}`;
+      localStorage.setItem("odak_bold", state.boldRatio);
+      renderBionic();
+    });
+
+    els.fontSize.addEventListener("input", (e) => {
+      state.fontSize = Number(e.target.value);
+      els.fontSizeVal.textContent = `${state.fontSize}px`;
+      localStorage.setItem("odak_font", state.fontSize);
+      renderBionic();
+    });
+
+    els.wpmSlider.addEventListener("input", (e) => {
+      state.wpm = Number(e.target.value);
+      els.wpmVal.textContent = `${state.wpm} WPM`;
+      localStorage.setItem("odak_wpm", state.wpm);
+      renderRsvpWord();
+    });
+
+    els.playPauseBtn.addEventListener("click", toggleRsvp);
+
+    els.backBtn.addEventListener("click", () => {
+      state.index = Math.max(0, state.index - 10);
+      renderRsvpWord();
+    });
+
+    els.forwardBtn.addEventListener("click", () => {
+      state.index = Math.min(Math.max(0, state.words.length - 1), state.index + 10);
+      renderRsvpWord();
+    });
+
+    els.resetBtn.addEventListener("click", () => {
+      stopRsvp();
+      state.index = 0;
+      renderRsvpWord();
+    });
+
+    els.progressWrap.addEventListener("click", (e) => {
+      if (state.words.length === 0) return;
+      const rect = els.progressWrap.getBoundingClientRect();
+      const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+      state.index = Math.floor(ratio * (state.words.length - 1));
+      renderRsvpWord();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (state.mode !== "rsvp" || document.activeElement === els.sourceText) return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        toggleRsvp();
+      } else if (e.code === "ArrowLeft") {
+        e.preventDefault();
+        state.index = Math.max(0, state.index - 5);
+        renderRsvpWord();
+      } else if (e.code === "ArrowRight") {
+        e.preventDefault();
+        state.index = Math.min(Math.max(0, state.words.length - 1), state.index + 5);
+        renderRsvpWord();
+      }
+    });
+
+    // Başlangıç Ayarları
+    applyTheme(state.theme);
+    els.boldRatio.value = state.boldRatio;
+    els.boldRatioVal.textContent = `%${state.boldRatio}`;
+    els.fontSize.value = state.fontSize;
+    els.fontSizeVal.textContent = `${state.fontSize}px`;
+    els.wpmSlider.value = state.wpm;
+    els.wpmVal.textContent = `${state.wpm} WPM`;
+    els.sourceText.value = SAMPLE_TEXT;
+    handleTextChange();
+  </script>
+</body>
+</html>
